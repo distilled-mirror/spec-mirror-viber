@@ -1,0 +1,738 @@
+{
+  "url": "https://developers.viber.com/docs/tools/channels-post-api/",
+  "title": "Channels Post API",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "Get ready to automatically post your content to an unlimited audience! Using the API described below you can configure your system to post directly into your Viber Channel.Get started now"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "prerequisites",
+      "text": "Prerequisites"
+    },
+    {
+      "type": "listItem",
+      "text": "Own a Channel – only Channel super admins can get access to API."
+    },
+    {
+      "type": "listItem",
+      "text": "Must be using a version of Viber 17.7 or higher."
+    },
+    {
+      "type": "listItem",
+      "text": "Obtain Authentication token."
+    },
+    {
+      "type": "paragraph",
+      "text": "In order to implement our API, as a channel super admin you will need to obtain an authentication token unique for your Channel. You can do this by entering your Channel’s info screen-> scroll down to “Developer Tools” -> copy token -> use the token for posting via API."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "setting-a-webhook",
+      "text": "Setting a webhook"
+    },
+    {
+      "type": "paragraph",
+      "text": "Once you have your token you will be able to set your Channel’s webhook. To send messages using this API, it is necessary to set a webhook."
+    },
+    {
+      "type": "paragraph",
+      "text": "Setting the webhook will be done by calling the `set_webhook` API with a valid and certified URL. For security reasons only URLs with valid and official SSL certificate from a trusted Certificate Authority will be allowed. This action defines the account’s webhook and the type of events the account wants to be notified about."
+    },
+    {
+      "type": "paragraph",
+      "text": "Once a `set_webhook` request is sent Viber will send a callback to the webhook to check its availability. The webhook must reply with status 200 for the request to succeed."
+    },
+    {
+      "type": "paragraph",
+      "text": "Please Note: Posting to the Channel using the API, or when new messages are posted in the Channel by users will not generate a callback to this webhook."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "destination-url-for-set_webhook-post-request",
+      "text": "Destination URL for `set_webhook` POST request"
+    },
+    {
+      "type": "code",
+      "language": "html",
+      "text": "https://chatapi.viber.com/pa/set_webhook"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "post-data",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{\n   \"url\":\"https://my.host.com\",\n   \"auth_token\":\"your_auth_token\"\n}"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "post-parameters",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "url",
+          "Required. Account webhook URL to receive callbacks & messages from users",
+          "Webhook URL must use SSL. Note: Viber doesn’t support self signed certificates"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "set-webhook-response",
+      "text": "Set webhook Response"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{ \n   \"status\":0, \n   \"status_message\":\"ok\", \n   \"event_types\":[ \n      \"delivered\", \n      \"seen\", \n      \"failed\", \n      \"subscribed\", \n      \"unsubscribed\", \n      \"conversation_started\" \n   ] \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "`event_types` are deprecated, please ignore"
+    },
+    {
+      "type": "paragraph",
+      "text": "Response parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "status",
+          "Action result",
+          "`0` for success. In case of failure – appropriate failure status number. See error codes table for additional information"
+        ],
+        [
+          "status_message",
+          "`ok` or failure reason",
+          "Success: `ok`. Failure: `invalidUrl`, `invalidAuthToken` , `badData` , `missingData` and `failure` . See [error codes](#errorCodes) table for additional information"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "set-webhook-callback",
+      "text": "Set webhook callback"
+    },
+    {
+      "type": "paragraph",
+      "text": "For each `set_webhook` request Viber will send a callback to the webhook URL to confirm it is available.\nThe expected HTTP response to the callback is `200` OK – any other response will mean the webhook request failed.\nIf the webhook is not available the `set_webhook` response will be status 1: `invalidUrl`."
+    },
+    {
+      "type": "paragraph",
+      "text": "Callback data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{ \n   \"event\":\"webhook\", \n   \"timestamp\":1457764197627, \n   \"message_token\":241256543215 \n}"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "callback-parameters",
+      "text": "Callback parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "event",
+          "Callback type – which event triggered the callback",
+          "webhook"
+        ],
+        [
+          "timestamp",
+          "Time of the event that triggered the callback",
+          "Epoch time"
+        ],
+        [
+          "message_token",
+          "Unique ID of the message",
+          ""
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "get-account-info",
+      "text": "Get Account Info"
+    },
+    {
+      "type": "paragraph",
+      "text": "The `get_account_info` request will fetch the account’s details as registered in Viber.\nThe account admin will be able to edit most of these details from his Viber client."
+    },
+    {
+      "type": "paragraph",
+      "text": "The Sender IDs of the Channel superadmins (role “superadmin”) and admins (role “admin”) can be found under the “members” field of the response. Only the superadmins’ ID should be used as the sender ID with this API."
+    },
+    {
+      "type": "paragraph",
+      "text": "Destination:"
+    },
+    {
+      "type": "code",
+      "language": "html",
+      "text": "https://chatapi.viber.com/pa/get_account_info"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "post-data-1",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{\n   \"auth_token\":\"your_auth_token\"\n}"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "response",
+      "text": "Response"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{\n\t\"status\":0,\n\t\"status_message\":\"ok\",\n\t\"Id\":\"pa:75346594275468546724\",\n\t\"chat_hostname\":\"Channel name\",\n\t\"background\":\"https://content.cdn.viber.com/backgrounds_v1/Android/800/10000501.jpg\",\n\t\"members\":[\n\t\t{\n\t\t\"id\":\"01234567890A=\",\n\t\t\"name\": \"my name\",\n\t\t\"avatar\" :\"https://example.com\",\n\t\t\"role\":\"admin\"\n\t\t}\n\t]\n}"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "sending-a-message",
+      "text": "Sending a message"
+    },
+    {
+      "type": "paragraph",
+      "text": "In order to post to your Channel you will need to send a POST request with the below properties."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "destination-url",
+      "text": "Destination URL"
+    },
+    {
+      "type": "code",
+      "language": "html",
+      "text": "https://chatapi.viber.com/pa/post"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "general-send-message-parameters",
+      "text": "General send message parameters"
+    },
+    {
+      "type": "paragraph",
+      "text": "The following parameters are available for all message types:"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "from",
+          "Unique Viber user id",
+          "Required, valid user id. Your audience will see the sender’s name as the Channel name. Note that Channels Super admins uses Channel name alias by default, you can change this in your Channel settings panel"
+        ],
+        [
+          "type",
+          "Message type",
+          "Required. Available message types: text, picture, video, file, location, contact, sticker, url"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Please Note: All requests should be in JSON format."
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "message-types",
+      "text": "Message types"
+    },
+    {
+      "type": "paragraph",
+      "text": "Below is a list of all supported message types with post data examples."
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "text-message",
+      "text": "Text message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{\n    \"auth_token\":\"your_auth_token\", \n    \"from\":\"your_user_id\", \n    \"type\":\"text\", \n    \"text\":\"Hello world!\" \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`text`"
+        ],
+        [
+          "text",
+          "The text of the message",
+          "required. Max 7000 characters"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "picture-message",
+      "text": "Picture message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{  \n   \"auth_token\":\"your_auth_token\", \n   \"from\":\"your_user_id\", \n   \"type\":\"picture\", \n   \"text\":\"Picture description\", \n   \"media\":\"https://www.images.com/img.jpg\", \n   \"thumbnail\":\"https://www.images.com/thumb.jpg\" \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`picture`"
+        ],
+        [
+          "text",
+          "Description of the photo. Can be an empty string if irrelevant",
+          "Required. Max 768 characters"
+        ],
+        [
+          "media",
+          "URL of the image (JPEG)",
+          "Required. Max size 1 MB. Only JPEG format is supported. Other image formats as well as animated GIFs can be sent as URL messages or file messages. The URL must have a resource with a .jpeg file extension. Example: https://www.example.com/path/image.jpeg"
+        ],
+        [
+          "thumbnail",
+          "URL of a reduced size image (JPEG)",
+          "Optional. Max size 100 kb. Recommended: 400x400. Only JPEG format is supported"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "video-message",
+      "text": "Video message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{  \n   \"auth_token\":\"your_auth_token\", \n   \"from\":\"your_user_id\", \n   \"type\":\"video\", \n   \"media\":\"https://www.images.com/video.mp4\", \n   \"thumbnail\":\"https://www.images.com/thumb.jpg\", \n   \"size\":10000, \n   \"duration\":10 \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`video`"
+        ],
+        [
+          "media",
+          "URL of the video (MP4, H264)",
+          "Required. Max size 50 MB. Only MP4 and H264 are supported"
+        ],
+        [
+          "size",
+          "Size of the video in bytes",
+          "Required"
+        ],
+        [
+          "duration",
+          "Video duration in seconds; will be displayed to the receiver",
+          "Optional. Max 180 seconds"
+        ],
+        [
+          "thumbnail",
+          "URL of a reduced size image (JPEG)",
+          "Optional. Max size 100 kb. Recommended: 400x400. Only JPEG format is supported"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "file-message",
+      "text": "File message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{  \n   \"auth_token\":\"your_auth_token\", \n   \"from\":\"your_user_id\", \n   \"type\":\"file\", \n   \"media\":\"https://www.images.com/file.doc\", \n   \"size\":10000, \n   \"file_name\":\"name_of_file.doc\" \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`file`"
+        ],
+        [
+          "media",
+          "URL of the file",
+          "Required. Max size 50 MB. See [forbidden file formats](https://developers.viber.com/docs/api/rest-bot-api/#forbidden-file-formats) for unsupported file types"
+        ],
+        [
+          "size",
+          "Size of the file in bytes",
+          "Required"
+        ],
+        [
+          "file_name",
+          "Name of the file",
+          "Required. File name should include extension. Max 256 characters (including file extension). Sending a file without extension or with the wrong extension might cause the client to be unable to open the file"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "contact-message",
+      "text": "Contact message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{ \n   \"auth_token\":\"your_auth_token\", \n   \"from\":\"your_user_id\", \n   \"type\":\"contact\", \n   \"contact\":{ \n      \"name\":\"John Doe\", \n      \"phone_number\":\"+12025550164\" \n   } \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`contact`"
+        ],
+        [
+          "contact.name",
+          "Name of the contact",
+          "Required. Max 28 characters"
+        ],
+        [
+          "contact.phone_number",
+          "Phone number of the contact",
+          "Required. Max 18 characters"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "location-message",
+      "text": "Location message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{ \n   \"auth_token\":\"your_auth_token\", \n   \"from\":\"your_user_id\", \n   \"type\":\"location\", \n   \"location\":{ \n      \"lat\":\"37.7898\", \n      \"lon\":\"-122.3942\" \n   } \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`location`"
+        ],
+        [
+          "location",
+          "Location coordinates",
+          "Required. Latitude (±90°) and longitude (±180°) within valid ranges"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "url-message",
+      "text": "URL message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{ \n   \"auth_token\":\"your_auth_token\",\n   \"from\":\"your_user_id\",\n   \"type\":\"url\",\n   \"text\":\"optional text to describe the URL\",\n   \"media\":\"https://www.website.com/go_here\"\n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`url`"
+        ],
+        [
+          "media",
+          "URL",
+          "Required. Max 2,000 characters"
+        ],
+        [
+          "text",
+          "Description of the URL",
+          "Optional. Max 120 characters"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "id": "sticker-message",
+      "text": "Sticker message"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post data"
+    },
+    {
+      "type": "code",
+      "language": "json",
+      "text": "{ \n   \"auth_token\":\"your_auth_token\", \n   \"from\":\"your_user_id\",  \n   \"type\":\"sticker\", \n   \"sticker_id\":46105 \n}"
+    },
+    {
+      "type": "paragraph",
+      "text": "Post parameters"
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Name",
+        "Description",
+        "Validation"
+      ],
+      "rows": [
+        [
+          "type",
+          "Message type",
+          "required.`sticker`"
+        ],
+        [
+          "sticker_id",
+          "URL",
+          "Unique Viber sticker ID. For examples visit the [sticker IDs](https://developers.viber.com/docs/tools/sticker-ids/) page"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "error-codes",
+      "text": "Error Codes"
+    },
+    {
+      "type": "paragraph",
+      "text": "The following error codes will be returned with API responses. The `status` parameter will include the error code value while the `status_message` parameter will include the error name or a more specific string describing the error."
+    },
+    {
+      "type": "table",
+      "columns": [
+        "Value",
+        "Name",
+        "Description"
+      ],
+      "rows": [
+        [
+          "`0`",
+          "`ok`",
+          "Success"
+        ],
+        [
+          "`1`",
+          "`invalidUrl`",
+          "The webhook URL is not valid"
+        ],
+        [
+          "`2`",
+          "`invalidAuthToken`",
+          "The authentication token is not valid"
+        ],
+        [
+          "`3`",
+          "`badData`",
+          "There is an error in the request itself (missing comma, brackets, etc.)"
+        ],
+        [
+          "`4`",
+          "`missingData`",
+          "Some mandatory data is missing"
+        ],
+        [
+          "`7`",
+          "`publicAccountBlocked`",
+          "The account is blocked"
+        ],
+        [
+          "`8`",
+          "`publicAccountNotFound`",
+          "The account associated with the token is not a account."
+        ],
+        [
+          "`9`",
+          "`publicAccountSuspended`",
+          "The account is suspended"
+        ],
+        [
+          "`10`",
+          "`webhookNotSet`",
+          "No webhook was set for the account"
+        ],
+        [
+          "`12`",
+          "`tooManyRequests`",
+          "Rate control breach"
+        ],
+        [
+          "other",
+          "`General error`",
+          "General error"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "id": "refresh-a-token",
+      "text": "Refresh a token"
+    },
+    {
+      "type": "paragraph",
+      "text": "In the event that you need to invalidate the current authentication token and generate a new one, please email your request to devsupport@viber.com with the link to the Channel & the super admin’s phone number."
+    }
+  ]
+}

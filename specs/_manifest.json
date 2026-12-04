@@ -1,0 +1,15 @@
+{
+  "source": "https://developers.viber.com/docs/",
+  "pages": [
+    {
+      "path": "/docs/api/rest-bot-api/",
+      "title": "Viber REST API",
+      "file": "api/rest-bot-api.json"
+    },
+    {
+      "path": "/docs/tools/channels-post-api/",
+      "title": "Channels Post API",
+      "file": "tools/channels-post-api.json"
+    }
+  ]
+}
